@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>นวดร้าย - จองคิวนวดออนไลน์ By.PHin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Prompt', sans-serif; background-color: #f8fafc; }
+        .spa-gradient { background: linear-gradient(135deg, #427D9D 0%, #164863 100%); }
+        .admin-gradient { background: linear-gradient(135deg, #1f2937 0%, #111827 100%); }
+        .hidden-section { display: none !important; }
+        .loader {
+            border: 3px solid #f3f3f3; border-radius: 50%; border-top: 3px solid #164863;
+            width: 20px; height: 20px; animation: spin 1s linear infinite;
+        }
+        .time-slot-btn.disabled {
+            background-color: #e5e7eb; color: #9ca3af; cursor: not-allowed; text-decoration: line-through;
+        }
+        .time-slot-btn.selected {
+            background-color: #164863; color: white; border-color: #164863;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+
+    <!-- Navbar -->
+    <nav class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="max-w-md mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center space-x-2 cursor-pointer" onclick="router('home')">
+                <i class="fa-solid fa-spa text-cyan-700 text-2xl"></i>
+                <span class="text-lg font-bold text-slate-700">นวดร้าย</span>
+            </div>
+            <div id="navAuth" class="text-sm font-medium"></div>
+        </div>
+    </nav>
+
+    <!-- Container -->
+    <div class="max-w-md mx-auto min-h-screen relative pb-20">
+
+        <!-- 1. Home Page -->
+        <section id="home-section" class="fade-in">
+            <div class="spa-gradient text-white pt-10 pb-16 px-6 rounded-b-[3rem] shadow-lg text-center relative overflow-hidden">
+                <div class="relative z-10">
+                    <h1 class="text-3xl font-bold mb-2">ผ่อนคลาย...<br>คืนความสดชื่น</h1>
+                    <p class="text-cyan-100 mb-6 text-sm">บริการนวดแผนไทยและสปาครบวงจร</p>
+                    <button onclick="checkAuthAndRedirect()" class="bg-white text-cyan-800 px-8 py-3 rounded-full font-bold shadow-lg hover:bg-cyan-50 transition active:scale-95">
+                        จองคิวเลย
+                    </button>
+                </div>
+                <i class="fa-solid fa-leaf absolute -bottom-10 -right-10 text-9xl text-white opacity-10 rotate-45"></i>
+            </div>
+
+            <div class="px-6 -mt-8 relative z-20">
+                <div class="bg-white p-6 rounded-xl shadow-md mb-4">
+                    <h3 class="font-bold text-lg mb-3 text-slate-700">บริการของเรา</h3>
+                    <div class="space-y-3">
+                        <div class="flex items-center p-3 bg-slate-50 rounded-lg border border-slate-100">
+                            <div class="bg-cyan-100 text-cyan-700 w-10 h-10 rounded-full flex items-center justify-center mr-3"><i class="fa-solid fa-hands"></i></div>
+                            <div class="flex-1">
+                                <div class="font-semibold">นวดแผนไทย</div>
+                                <div class="text-xs text-gray-500">เริ่มต้น 300฿ / ชม.</div>
+                            </div>
+                        </div>
+                        <div class="flex items-center p-3 bg-slate-50 rounded-lg border border-slate-100">
+                            <div class="bg-amber-100 text-amber-700 w-10 h-10 rounded-full flex items-center justify-center mr-3"><i class="fa-solid fa-bottle-droplet"></i></div>
+                            <div class="flex-1">
+                                <div class="font-semibold">นวดน้ำมัน</div>
+                                <div class="text-xs text-gray-500">เริ่มต้น 500฿ / ชม.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. Auth Section -->
+        <section id="auth-section" class="hidden-section px-6 py-8">
+            <div class="bg-white rounded-2xl shadow-xl p-6">
+                <div class="flex border-b mb-6">
+                    <button onclick="switchAuthTab('login')" id="tab-login" class="flex-1 pb-3 text-center font-bold text-cyan-700 border-b-2 border-cyan-700">เข้าสู่ระบบ</button>
+                    <button onclick="switchAuthTab('register')" id="tab-register" class="flex-1 pb-3 text-center text-gray-400 hover:text-cyan-600">สมัครสมาชิก</button>
+                </div>
+
+                <form id="loginForm" class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">เบอร์โทร หรือ ชื่อผู้ใช้งาน</label>
+                        <input type="text" id="loginInput" required class="w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-cyan-500 outline-none bg-gray-50" placeholder="เช่น 081xxxxxxx">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">รหัสผ่าน</label>
+                        <input type="password" id="loginPass" required class="w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-cyan-500 outline-none bg-gray-50">
+                    </div>
+                    <button type="submit" class="w-full bg-cyan-700 text-white py-3 rounded-lg font-bold shadow hover:bg-cyan-800 transition">เข้าสู่ระบบ</button>
+                </form>
+
+                <form id="registerForm" class="space-y-4 hidden">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">ชื่อเล่น</label>
+                        <input type="text" id="regName" required class="w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-cyan-500 outline-none bg-gray-50">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">เบอร์โทรศัพท์</label>
+                        <input type="tel" id="regPhone" required pattern="[0-9]{10}" class="w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-cyan-500 outline-none bg-gray-50">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">ตั้งรหัสผ่าน</label>
+                        <input type="password" id="regPass" required minlength="6" class="w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-cyan-500 outline-none bg-gray-50">
+                    </div>
+                    <button type="submit" class="w-full bg-green-600 text-white py-3 rounded-lg font-bold shadow hover:bg-green-700 transition">สมัครสมาชิก</button>
+                </form>
+                
+                <div id="authError" class="mt-4 text-red-500 text-sm text-center hidden"></div>
+                
+                <div class="mt-6 text-center border-t pt-4">
+                    <button onclick="showAdminLogin()" class="text-xs text-gray-400 hover:text-gray-600">สำหรับเจ้าหน้าที่ (Admin)</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. Admin Login Modal -->
+        <div id="adminLoginModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center px-4">
+            <div class="bg-white rounded-lg p-6 w-full max-w-sm shadow-2xl">
+                <h3 class="text-xl font-bold text-gray-800 mb-4">Admin Login</h3>
+                <input type="password" id="adminPassInput" placeholder="รหัสผ่าน Admin" class="w-full px-4 py-2 border rounded-lg mb-4 focus:outline-none focus:border-cyan-500">
+                <div class="flex space-x-2">
+                    <button onclick="document.getElementById('adminLoginModal').classList.add('hidden')" class="flex-1 bg-gray-200 text-gray-700 py-2 rounded-lg">ยกเลิก</button>
+                    <button onclick="verifyAdmin()" class="flex-1 bg-gray-800 text-white py-2 rounded-lg">เข้าใช้งาน</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. Booking Form (New & Improved) -->
+        <section id="booking-section" class="hidden-section px-4 py-6">
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <h2 class="text-xl font-bold text-slate-800 mb-4 border-b pb-2">จองคิวนวด</h2>
+                
+                <!-- 1. เลือกวันที่ -->
+                <div class="mb-6">
+                    <label class="block text-gray-700 font-medium mb-2"><i class="fa-regular fa-calendar mr-2"></i>เลือกวันที่</label>
+                    <input type="date" id="bookingDate" class="w-full p-3 border rounded-lg bg-slate-50 focus:ring-2 focus:ring-cyan-500 outline-none">
+                </div>
+
+                <!-- 2. เลือกบริการ -->
+                <div class="mb-6">
+                    <label class="block text-gray-700 font-medium mb-2"><i class="fa-solid fa-spa mr-2"></i>เลือกบริการ</label>
+                    <div class="grid grid-cols-2 gap-3" id="serviceTypeContainer">
+                        <!-- JS Injected -->
+                    </div>
+                </div>
+
+                <!-- 3. เลือกระยะเวลา -->
+                <div class="mb-6">
+                    <label class="block text-gray-700 font-medium mb-2"><i class="fa-regular fa-clock mr-2"></i>ระยะเวลา</label>
+                    <div class="flex space-x-3">
+                        <button type="button" onclick="selectDuration(1)" id="dur-1" class="duration-btn flex-1 py-2 border rounded-lg hover:bg-gray-50 transition">1 ชม.</button>
+                        <button type="button" onclick="selectDuration(2)" id="dur-2" class="duration-btn flex-1 py-2 border rounded-lg hover:bg-gray-50 transition">2 ชม.</button>
+                        <button type="button" onclick="selectDuration(3)" id="dur-3" class="duration-btn flex-1 py-2 border rounded-lg hover:bg-gray-50 transition">3 ชม.</button>
+                    </div>
+                </div>
+
+                <!-- 4. เลือกเวลา (Time Slots) -->
+                <div class="mb-6">
+                    <label class="block text-gray-700 font-medium mb-2">
+                        <i class="fa-regular fa-hourglass-half mr-2"></i>เลือกเวลาเริ่ม
+                        <span class="text-xs text-gray-400 font-normal">(แสดงเฉพาะเวลาที่ว่าง)</span>
+                    </label>
+                    <div id="timeSlotContainer" class="grid grid-cols-4 gap-2">
+                        <!-- JS Injected Slots -->
+                        <div class="col-span-4 text-center text-gray-400 py-4 text-sm">กรุณาเลือกวันที่และบริการก่อน</div>
+                    </div>
+                </div>
+
+                <!-- สรุปราคา -->
+                <div class="bg-cyan-50 p-4 rounded-lg mb-6 border border-cyan-100">
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="text-sm text-cyan-800">บริการ:</span>
+                        <span id="summaryService" class="font-medium">-</span>
+                    </div>
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="text-sm text-cyan-800">ระยะเวลา:</span>
+                        <span id="summaryDuration" class="font-medium">-</span>
+                    </div>
+                    <div class="flex justify-between items-center border-t border-cyan-200 pt-2 mt-2">
+                        <span class="font-bold text-cyan-900">ราคารวม:</span>
+                        <span id="summaryPrice" class="font-bold text-xl text-cyan-700">0฿</span>
+                    </div>
+                </div>
+
+                <!-- หมายเหตุ -->
+                <div class="mb-6">
+                    <label class="block text-gray-700 font-medium mb-2">หมายเหตุ</label>
+                    <textarea id="bookingNote" rows="2" class="w-full p-3 border rounded-lg" placeholder="เช่น เน้นไหล่, เจ็บหลัง..."></textarea>
+                </div>
+                
+                <button type="button" onclick="submitBooking()" id="btnSubmitBooking" class="w-full bg-cyan-700 text-white font-bold py-3 rounded-lg shadow hover:bg-cyan-800 transition flex justify-center items-center disabled:opacity-50 disabled:cursor-not-allowed">
+                    ยืนยันการจอง
+                </button>
+            </div>
+        </section>
+
+        <!-- 5. Admin Dashboard Section -->
+        <section id="admin-section" class="hidden-section bg-gray-100 min-h-screen pb-20">
+            <div class="admin-gradient text-white p-6 rounded-b-3xl shadow-lg">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-2xl font-bold"><i class="fa-solid fa-shield-halved mr-2"></i>Admin Control</h2>
+                    <button onclick="logout()" class="bg-red-500/20 px-3 py-1 rounded-lg text-sm hover:bg-red-500/40">ออก</button>
+                </div>
+                <div class="flex items-center justify-between bg-white/10 p-2 rounded-lg backdrop-blur-sm">
+                    <button onclick="changeAdminDate(-1)" class="p-2 hover:bg-white/10 rounded-full"><i class="fa-solid fa-chevron-left"></i></button>
+                    <input type="date" id="adminDateFilter" class="bg-transparent text-white text-center font-bold border-none focus:ring-0 outline-none cursor-pointer">
+                    <button onclick="changeAdminDate(1)" class="p-2 hover:bg-white/10 rounded-full"><i class="fa-solid fa-chevron-right"></i></button>
+                </div>
+            </div>
+
+            <div class="px-4 py-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="font-bold text-gray-700">รายการจองวันนี้</h3>
+                    <span id="bookingCount" class="bg-blue-100 text-blue-800 text-xs font-semibold px-2.5 py-0.5 rounded">0 คิว</span>
+                </div>
+                <div id="adminBookingList" class="space-y-3">
+                    <div class="text-center text-gray-400 py-10">กำลังโหลดข้อมูล...</div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Firebase & Logic -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged, updateProfile, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, getDoc, collection, query, where, getDocs, addDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // --- CONFIGURATION ---
+        const firebaseConfig = {
+            apiKey: "AIzaSyC6wWEWdD1-RtHkSOrTjJ-oleUgdGvSmlQ",
+            authDomain: "massage-app-free.firebaseapp.com",
+            projectId: "massage-app-free",
+            storageBucket: "massage-app-free.firebasestorage.app",
+            messagingSenderId: "864690965454",
+            appId: "1:864690965454:web:a5ede66a2270c77902f99f"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const appId = 'massage-app-main';
+
+        // --- STATE ---
+        let currentUser = null;
+        let userProfile = null;
+        let isAdminMode = false;
+        
+        // Booking State
+        let selectedService = null;
+        let selectedDuration = 1;
+        let selectedTime = null;
+        let currentOccupiedSlots = new Set();
+
+        // Services Data
+        const services = [
+            { id: 'thai', name: 'นวดแผนไทย', price: 300, icon: 'fa-hands' },
+            { id: 'oil', name: 'นวดน้ำมัน', price: 500, icon: 'fa-bottle-droplet' },
+            { id: 'foot', name: 'นวดฝ่าเท้า', price: 300, icon: 'fa-shoe-prints' }
+        ];
+
+        // --- INITIALIZATION ---
+        const sections = {
+            home: document.getElementById('home-section'),
+            auth: document.getElementById('auth-section'),
+            booking: document.getElementById('booking-section'),
+            admin: document.getElementById('admin-section')
+        };
+
+        // --- AUTH LISTENER ---
+        onAuthStateChanged(auth, async (user) => {
+            currentUser = user;
+            if (user) {
+                // Check Admin Mode from LocalStorage first
+                if (localStorage.getItem('isAdminLoggedIn') === 'true') {
+                    isAdminMode = true;
+                    router('admin');
+                    return;
+                }
+
+                if (user.isAnonymous) {
+                    renderNav(false);
+                    return;
+                }
+                
+                // Fetch User Profile
+                try {
+                    const userDoc = await getDoc(doc(db, 'artifacts', appId, 'users', user.uid, 'profile', 'info'));
+                    if (userDoc.exists()) userProfile = userDoc.data();
+                } catch (err) { console.error(err); }
+                
+                renderNav(true);
+                if (!isAdminMode && !sections.home.classList.contains('hidden-section')) return;
+                if (!isAdminMode) router('booking');
+            } else {
+                isAdminMode = false;
+                localStorage.removeItem('isAdminLoggedIn');
+                renderNav(false);
+                router('home');
+            }
+        });
+
+        // --- UI RENDERING ---
+        // 1. Render Services
+        const serviceContainer = document.getElementById('serviceTypeContainer');
+        services.forEach(s => {
+            const div = document.createElement('div');
+            div.className = `p-3 border rounded-lg cursor-pointer transition flex flex-col items-center text-center hover:bg-gray-50 service-card`;
+            div.id = `srv-${s.id}`;
+            div.innerHTML = `
+                <i class="fa-solid ${s.icon} text-2xl mb-2 text-gray-500"></i>
+                <div class="font-bold text-sm">${s.name}</div>
+                <div class="text-xs text-gray-500">${s.price}฿/ชม.</div>
+            `;
+            div.onclick = () => selectService(s);
+            serviceContainer.appendChild(div);
+        });
+
+        // 2. Initialize Date Picker
+        const dateInput = document.getElementById('bookingDate');
+        dateInput.min = new Date().toISOString().split("T")[0];
+        dateInput.value = new Date().toISOString().split("T")[0]; // Default today
+        dateInput.addEventListener('change', fetchOccupiedSlots); // Fetch slots when date changes
+
+        // --- BOOKING LOGIC ---
+        window.selectService = (service) => {
+            selectedService = service;
+            // Update UI
+            document.querySelectorAll('.service-card').forEach(el => {
+                el.classList.remove('border-cyan-600', 'bg-cyan-50', 'text-cyan-800');
+                el.querySelector('i').classList.remove('text-cyan-600');
+            });
+            const active = document.getElementById(`srv-${service.id}`);
+            active.classList.add('border-cyan-600', 'bg-cyan-50', 'text-cyan-800');
+            active.querySelector('i').classList.add('text-cyan-600');
+            
+            updateSummary();
+            renderTimeSlots(); // Re-render because slots depend on nothing but valid selection
+        };
+
+        window.selectDuration = (hours) => {
+            selectedDuration = hours;
+            // Update UI
+            document.querySelectorAll('.duration-btn').forEach(btn => {
+                btn.classList.remove('bg-cyan-700', 'text-white', 'border-cyan-700');
+            });
+            document.getElementById(`dur-${hours}`).classList.add('bg-cyan-700', 'text-white', 'border-cyan-700');
+            
+            updateSummary();
+            renderTimeSlots(); // Duration changed -> Check slot availability again
+        };
+
+        function updateSummary() {
+            const summaryService = document.getElementById('summaryService');
+            const summaryDuration = document.getElementById('summaryDuration');
+            const summaryPrice = document.getElementById('summaryPrice');
+            const btn = document.getElementById('btnSubmitBooking');
+
+            if (selectedService) {
+                summaryService.textContent = selectedService.name;
+                summaryDuration.textContent = `${selectedDuration} ชั่วโมง`;
+                summaryPrice.textContent = `${selectedService.price * selectedDuration}฿`;
+                
+                if (selectedTime) {
+                     btn.disabled = false;
+                     btn.classList.remove('opacity-50', 'cursor-not-allowed');
+                } else {
+                     btn.disabled = true;
+                     btn.classList.add('opacity-50', 'cursor-not-allowed');
+                }
+            } else {
+                summaryService.textContent = 'กรุณาเลือกบริการ';
+                btn.disabled = true;
+            }
+        }
+
+        // CORE LOGIC: Fetch Occupied Slots
+        async function fetchOccupiedSlots() {
+            const date = dateInput.value;
+            if (!date) return;
+
+            document.getElementById('timeSlotContainer').innerHTML = '<div class="col-span-4 text-center py-2"><div class="loader mx-auto"></div></div>';
+            
+            currentOccupiedSlots.clear();
+            selectedTime = null; // Reset selection
+            updateSummary();
+
+            try {
+                const q = query(collection(db, 'artifacts', appId, 'public', 'data', 'all_bookings'), where('date', '==', date));
+                const snapshot = await getDocs(q);
+
+                snapshot.forEach(doc => {
+                    const data = doc.data();
+                    // Assuming data.slots is an array of booked times ["10:00", "11:00"]
+                    if (data.slots && Array.isArray(data.slots)) {
+                        data.slots.forEach(time => currentOccupiedSlots.add(time));
+                    }
+                });
+
+                renderTimeSlots();
+            } catch (err) {
+                console.error("Error fetching slots:", err);
+            }
+        }
+
+        // CORE LOGIC: Generate & Check Time Slots
+        function renderTimeSlots() {
+            const container = document.getElementById('timeSlotContainer');
+            container.innerHTML = '';
+
+            if (!selectedService) {
+                container.innerHTML = '<div class="col-span-4 text-center text-gray-400 text-sm">กรุณาเลือกบริการก่อน</div>';
+                return;
+            }
+
+            // Generate 10:00 to 20:00
+            const startHour = 10;
+            const endHour = 20;
+            
+            for (let h = startHour; h < endHour; h++) {
+                const timeString = `${h}:00`;
+                const btn = document.createElement('button');
+                btn.className = 'time-slot-btn py-2 px-1 border rounded text-sm font-medium transition';
+                btn.textContent = timeString;
+
+                // Check Availability Logic
+                // We need 'selectedDuration' consecutive slots free
+                let isAvailable = true;
+                let checkSlots = [];
+                
+                for (let i = 0; i < selectedDuration; i++) {
+                    const checkHour = h + i;
+                    if (checkHour >= endHour) { // Exceeds closing time
+                        isAvailable = false; 
+                        break; 
+                    }
+                    const checkTime = `${checkHour}:00`;
+                    if (currentOccupiedSlots.has(checkTime)) {
+                        isAvailable = false;
+                        break;
+                    }
+                    checkSlots.push(checkTime);
+                }
+
+                if (isAvailable) {
+                    btn.onclick = () => {
+                        // Deselect others
+                        document.querySelectorAll('.time-slot-btn').forEach(b => b.classList.remove('selected'));
+                        btn.classList.add('selected');
+                        selectedTime = { start: timeString, slots: checkSlots };
+                        updateSummary();
+                    };
+                    if (selectedTime && selectedTime.start === timeString) {
+                        btn.classList.add('selected');
+                    }
+                } else {
+                    btn.classList.add('disabled');
+                    btn.disabled = true;
+                }
+
+                container.appendChild(btn);
+            }
+        }
+
+        // Initial fetch
+        fetchOccupiedSlots();
+
+
+        window.submitBooking = async () => {
+            if (!currentUser || currentUser.isAnonymous) {
+                alert("กรุณาเข้าสู่ระบบก่อนจอง");
+                router('auth');
+                return;
+            }
+            if (!selectedTime || !selectedService) return;
+
+            const btn = document.getElementById('btnSubmitBooking');
+            const originalHTML = btn.innerHTML;
+            btn.innerHTML = '<div class="loader"></div>';
+            btn.disabled = true;
+
+            const bookingData = {
+                date: dateInput.value,
+                startTime: selectedTime.start,
+                duration: selectedDuration,
+                slots: selectedTime.slots, // Critical: Saving array of occupied slots
+                service: selectedService.name,
+                serviceId: selectedService.id,
+                price: selectedService.price * selectedDuration,
+                note: document.getElementById('bookingNote').value,
+                name: userProfile ? userProfile.name : (currentUser.displayName || 'Unknown'),
+                phone: userProfile ? userProfile.phone : 'N/A',
+                timestamp: new Date().toISOString(),
+                userId: currentUser.uid
+            };
+
+            try {
+                // Add to Central DB
+                await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'all_bookings'), bookingData);
+                // Add to User History
+                await addDoc(collection(db, 'artifacts', appId, 'users', currentUser.uid, 'booking_history'), bookingData);
+                
+                alert("จองคิวสำเร็จ!");
+                // Reset Form
+                selectedTime = null;
+                document.getElementById('bookingNote').value = '';
+                fetchOccupiedSlots(); // Refresh slots
+                router('home');
+            } catch (error) {
+                alert("เกิดข้อผิดพลาด: " + error.message);
+            } finally {
+                btn.innerHTML = originalHTML;
+                btn.disabled = false;
+            }
+        };
+
+
+        // --- ADMIN LOGIC (FIXED) ---
+        const adminDateInput = document.getElementById('adminDateFilter');
+        adminDateInput.value = new Date().toISOString().split('T')[0];
+        adminDateInput.addEventListener('change', loadAdminBookings);
+
+        window.changeAdminDate = (days) => {
+            const current = new Date(adminDateInput.value);
+            current.setDate(current.getDate() + days);
+            adminDateInput.value = current.toISOString().split('T')[0];
+            loadAdminBookings();
+        }
+
+        async function loadAdminBookings() {
+            if (!isAdminMode) return;
+            const listEl = document.getElementById('adminBookingList');
+            listEl.innerHTML = '<div class="text-center py-4"><div class="loader mx-auto"></div></div>';
+            
+            try {
+                const q = query(collection(db, 'artifacts', appId, 'public', 'data', 'all_bookings'), where('date', '==', adminDateInput.value));
+                const snapshot = await getDocs(q);
+                let bookings = [];
+                snapshot.forEach(d => bookings.push({ id: d.id, ...d.data() }));
+                
+                bookings.sort((a, b) => a.startTime.localeCompare(b.startTime));
+                document.getElementById('bookingCount').textContent = `${bookings.length} คิว`;
+
+                if (bookings.length === 0) {
+                    listEl.innerHTML = `<div class="text-center text-gray-400 py-8 bg-white rounded-lg">วันนี้ไม่มีคิวงาน</div>`;
+                    return;
+                }
+
+                listEl.innerHTML = bookings.map(item => `
+                    <div class="bg-white p-4 rounded-xl shadow-sm border-l-4 border-cyan-600 flex justify-between items-center">
+                        <div class="flex-1">
+                            <div class="flex items-center text-lg font-bold text-gray-800">
+                                <span class="w-20 text-cyan-700 text-center bg-cyan-50 rounded mr-3 px-1">${item.startTime}</span>
+                                <span>${item.service} (${item.duration} ชม.)</span>
+                            </div>
+                            <div class="text-gray-500 text-sm mt-1 ml-1">
+                                <i class="fa-solid fa-user mr-1"></i> ${item.name} 
+                                <i class="fa-solid fa-phone ml-3 mr-1"></i> <a href="tel:${item.phone}" class="underline">${item.phone}</a>
+                            </div>
+                            ${item.note ? `<div class="text-xs text-orange-600 mt-2 bg-orange-50 inline-block px-2 py-1 rounded"><i class="fa-solid fa-sticky-note"></i> ${item.note}</div>` : ''}
+                        </div>
+                        <button onclick="deleteBooking('${item.id}')" class="ml-4 text-gray-400 hover:text-red-500 transition p-3 rounded-full hover:bg-red-50">
+                            <i class="fa-solid fa-trash-can text-xl"></i>
+                        </button>
+                    </div>
+                `).join('');
+            } catch (err) {
+                console.error(err);
+                listEl.innerHTML = `<div class="text-red-500 text-center">Error: ${err.message}</div>`;
+            }
+        }
+
+        // FIXED DELETE FUNCTION
+        window.deleteBooking = async (docId) => {
+            if (!confirm("ยืนยันที่จะ 'ลบ' คิวนี้?")) return;
+            
+            // Show loading UI via minimal alert or console is tricky, so we assume fast network
+            // Or we can disable the UI.
+            try {
+                await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'all_bookings', docId));
+                loadAdminBookings(); // Reload list immediately
+            } catch (err) {
+                alert("ลบไม่สำเร็จ: " + err.message);
+                console.error(err);
+            }
+        };
+
+        // --- ROUTING & HELPERS ---
+        window.router = (pageName) => {
+            Object.values(sections).forEach(el => el.classList.add('hidden-section'));
+            sections[pageName].classList.remove('hidden-section');
+            window.scrollTo(0,0);
+            if(pageName === 'admin') loadAdminBookings();
+        };
+
+        window.checkAuthAndRedirect = () => {
+            if (currentUser && !currentUser.isAnonymous) router('booking');
+            else router('auth');
+        };
+
+        function renderNav(isLoggedIn) {
+            const nav = document.getElementById('navAuth');
+            if (isLoggedIn) nav.innerHTML = `<button onclick="logout()" class="text-red-500 hover:text-red-700"><i class="fa-solid fa-sign-out-alt"></i> ออกจากระบบ</button>`;
+            else nav.innerHTML = `<button onclick="router('auth')" class="text-cyan-700 hover:text-cyan-900"><i class="fa-solid fa-user"></i> เข้าสู่ระบบ</button>`;
+        }
+
+        window.logout = () => {
+            isAdminMode = false;
+            localStorage.removeItem('isAdminLoggedIn');
+            signOut(auth).then(() => {
+                alert("ออกจากระบบแล้ว");
+                router('home');
+            });
+        };
+
+        // --- AUTH TAB SWITCH ---
+        window.switchAuthTab = (tab) => {
+            if (tab === 'login') {
+                document.getElementById('loginForm').classList.remove('hidden');
+                document.getElementById('registerForm').classList.add('hidden');
+                document.getElementById('tab-login').classList.add('text-cyan-700', 'border-b-2', 'border-cyan-700');
+                document.getElementById('tab-login').classList.remove('text-gray-400');
+                document.getElementById('tab-register').classList.remove('text-cyan-700', 'border-b-2', 'border-cyan-700');
+                document.getElementById('tab-register').classList.add('text-gray-400');
+            } else {
+                document.getElementById('loginForm').classList.add('hidden');
+                document.getElementById('registerForm').classList.remove('hidden');
+                document.getElementById('tab-register').classList.add('text-cyan-700', 'border-b-2', 'border-cyan-700');
+                document.getElementById('tab-register').classList.remove('text-gray-400');
+                document.getElementById('tab-login').classList.remove('text-cyan-700', 'border-b-2', 'border-cyan-700');
+                document.getElementById('tab-login').classList.add('text-gray-400');
+            }
+        };
+
+        // --- AUTH FORMS ---
+        document.getElementById('registerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const name = document.getElementById('regName').value.trim();
+            const phone = document.getElementById('regPhone').value.trim();
+            const pass = document.getElementById('regPass').value;
+            const fakeEmail = `${phone}@massageapp.com`;
+
+            try {
+                const cred = await createUserWithEmailAndPassword(auth, fakeEmail, pass);
+                await updateProfile(cred.user, { displayName: name });
+                await setDoc(doc(db, 'artifacts', appId, 'users', cred.user.uid, 'profile', 'info'), { name, phone, createdAt: new Date() });
+                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'user_directory', phone), { name, phone });
+                alert("สมัครสมาชิกสำเร็จ!");
+            } catch (error) {
+                document.getElementById('authError').textContent = "Error: " + error.message;
+                document.getElementById('authError').classList.remove('hidden');
+            }
+        });
+
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const input = document.getElementById('loginInput').value.trim();
+            const pass = document.getElementById('loginPass').value;
+            let emailToLogin = "";
+            try {
+                const isPhone = /^[0-9]+$/.test(input);
+                if (isPhone) emailToLogin = `${input}@massageapp.com`;
+                else {
+                    if (!auth.currentUser) await signInAnonymously(auth);
+                    const q = query(collection(db, 'artifacts', appId, 'public', 'data', 'user_directory'), where("name", "==", input));
+                    const snap = await getDocs(q);
+                    if (snap.empty) throw new Error("ไม่พบชื่อผู้ใช้");
+                    emailToLogin = `${snap.docs[0].data().phone}@massageapp.com`;
+                    await signOut(auth); 
+                }
+                await signInWithEmailAndPassword(auth, emailToLogin, pass);
+            } catch (error) {
+                document.getElementById('authError').textContent = "เข้าสู่ระบบไม่สำเร็จ";
+                document.getElementById('authError').classList.remove('hidden');
+            }
+        });
+
+        // ADMIN LOGIN
+        window.showAdminLogin = () => document.getElementById('adminLoginModal').classList.remove('hidden');
+        window.verifyAdmin = () => {
+            const pass = document.getElementById('adminPassInput').value;
+            if (pass === 'admin123') {
+                localStorage.setItem('isAdminLoggedIn', 'true');
+                isAdminMode = true;
+                document.getElementById('adminLoginModal').classList.add('hidden');
+                if (!auth.currentUser) signInAnonymously(auth).then(() => router('admin'));
+                else router('admin');
+            } else alert("รหัสผ่านผิด");
+        };
+    </script>
+</body>
+</html>
